@@ -1,0 +1,10 @@
+# XcodeGen で生成するため
+*.xcodeproj
+
+# ビルド生成物
+build/
+Payload/
+*.ipa
+
+# macOS
+.DS_Store

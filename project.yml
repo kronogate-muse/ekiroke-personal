@@ -1,0 +1,41 @@
+# XcodeGen プロジェクト定義
+# ローカルに Mac が無くても、CI (GitHub Actions) 上で
+#   xcodegen generate
+# を実行して .xcodeproj を生成するためのファイル。
+name: EkirokePersonal
+
+options:
+  bundleIdPrefix: com.kronogate
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Manual
+
+targets:
+  EkirokePersonal:
+    type: application
+    platform: iOS
+    sources:
+      - path: EkirokePersonal
+    info:
+      # 既存の Info.plist を土台にしつつ、必須キーをここでも明示する
+      path: EkirokePersonal/Info.plist
+      properties:
+        NSLocationWhenInUseUsageDescription: "最寄り駅を表示するために位置情報を使用します。"
+        NSLocationAlwaysAndWhenInUseUsageDescription: "アプリを閉じている間も最寄り駅の切り替わり（駅境界）を検知して通知するために、常に位置情報を使用します。"
+        UIBackgroundModes:
+          - location
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kronogate.ekiroke
+        PRODUCT_NAME: EkirokePersonal
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: "NO"
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        INFOPLIST_FILE: EkirokePersonal/Info.plist

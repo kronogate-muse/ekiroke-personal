@@ -25,7 +25,7 @@ jobs:
       - name: Build (unsigned)
         run: |
           xcodebuild \
-            -project EkirokePersonal.xcodeproj \
+            -project EkirokePersonal.xcodeproj15
             -scheme EkirokePersonal \
             -configuration Release \
             -sdk iphoneos \

@@ -1,0 +1,50 @@
+# Codemagic 用ビルド定義
+# GitHub Actions の macOS ランナーが確保できない時の代替。
+# GitHub Actions 版（.github/workflows/build.yml）と同じ手順で
+# 未署名 IPA を作る。できた IPA は SideStore（Windows）で署名して入れる。
+workflows:
+  ios-unsigned:
+    name: Build unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Build (unsigned)
+        script: |
+          xcodebuild \
+            -project EkirokePersonal.xcodeproj \
+            -scheme EkirokePersonal \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package unsigned IPA
+        script: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/EkirokePersonal.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo ".app が見つかりません: $APP_PATH"
+            find build -name "*.app" -maxdepth 6 || true
+            exit 1
+          fi
+          rm -rf Payload EkirokePersonal-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r EkirokePersonal-unsigned.ipa Payload
+          ls -lh EkirokePersonal-unsigned.ipa
+    artifacts:
+      - EkirokePersonal-unsigned.ipa
